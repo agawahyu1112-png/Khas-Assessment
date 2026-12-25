@@ -79,7 +79,7 @@ interface AssessmentRow {
   location_id: string;
   assessor_name: string;
   assessment_date: string;
-  Status: AssessmentStatus;
+  status: AssessmentStatus;
   assessed_count: number;
   total_indicators: number;
   final_score: number | null;
