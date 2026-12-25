@@ -78,7 +78,7 @@ interface AssessmentRow {
   location_id: string;
   assessor_name: string;
   assessment_date: string;
-  status: 'draft' | 'final';
+  status: 'draft' | 'checked' | 'revisi' | 'final';
   assessed_count: number;
   total_indicators: number;
   final_score: number | null;
@@ -575,6 +575,24 @@ export default function KhasWorkspacePage() {
     } finally {
       setSaving(false);
     }
+  };
+  const handleUpdateAssessmentStatus = async (id: string, nextStatus: AssessmentStatus) => {
+    if (role !== 'verifikator' && role !== 'super_admin') {
+      showToast('Hanya Verifikator atau Super Admin yang dapat mengubah status.');
+      return;
+    }
+    const { error } = await supabase
+      .from('assessments')
+      .update({ status: nextStatus, updated_at: new Date().toISOString() })
+      .eq('id', id);
+
+    if (error) {
+      showToast(`Gagal mengubah status: ${error.message}`);
+      return;
+    }
+    await logAudit(`Mengubah status assessment ke "${nextStatus.toUpperCase()}"`, 'assessment', id);
+    await loadHistoryAndAudit();
+    showToast(`Status assessment diperbarui menjadi ${nextStatus.toUpperCase()}.`);
   };
 
   const handleUpdateCapa = async (ind: IndicatorDb, patch: Partial<CapaState>) => {
@@ -1249,12 +1267,17 @@ export default function KhasWorkspacePage() {
                 <select
                   value={histFilterStatus}
                   onChange={(e) => setHistFilterStatus(e.target.value)}
-                  className="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+                  className="text-xs border border-slate-300 bg-white px-2 py-1 text-[11px] font-bold uppercase"
                 >
-                  <option value="ALL">Semua Status</option>
-                  <option value="final">FINAL</option>
-                  <option value="draft">DRAFT</option>
+                    <option value="ALL">Semua Status</option>
+                    <option value="draft">DRAFT</option>
+                    <option value="checked">CHECKED</option>
+                    <option value="revisi">REVISI</option>
+                    <option value="final">FINAL</option>
                 </select>
+                 ) : (
+                <span className="uppercase text-[11px] font-bold">{h.status}</span>)}
+              </td>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs text-left">
