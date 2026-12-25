@@ -70,6 +70,7 @@ interface VersionRow {
 interface IndicatorDb extends IndicatorDef {
   id: string;
 }
+type AssessmentStatus = 'draft' | 'checked' | 'revisi' | 'final';
 
 interface AssessmentRow {
   id: string;
@@ -78,7 +79,7 @@ interface AssessmentRow {
   location_id: string;
   assessor_name: string;
   assessment_date: string;
-  status: 'draft' | 'checked' | 'revisi' | 'final';
+  AssessmentStatus: 'draft' | 'checked' | 'revisi' | 'final';
   assessed_count: number;
   total_indicators: number;
   final_score: number | null;
