@@ -1275,9 +1275,6 @@ export default function KhasWorkspacePage() {
                     <option value="revisi">REVISI</option>
                     <option value="final">FINAL</option>
                 </select>
-                 ) : (
-                <span className="uppercase text-[11px] font-bold">{h.status}</span>)}
-              </td>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs text-left">
@@ -1303,7 +1300,25 @@ export default function KhasWorkspacePage() {
                           <td className="px-4 py-3 text-center font-bold">
                             {h.final_score !== null ? `${h.final_score}%` : '—'}
                           </td>
-                          <td className="px-4 py-3 uppercase text-[11px] font-bold">{h.status}</td>
+                          <td className="px-4 py-3">
+  {role === 'verifikator' || role === 'super_admin' ? (
+    <select
+      value={h.status}
+      onChange={(e) =>
+        void handleUpdateAssessmentStatus(h.id, e.target.value as AssessmentStatus)
+      }
+      className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-[11px] font-bold uppercase"
+    >
+      <option value="draft">DRAFT</option>
+      <option value="checked">CHECKED</option>
+      <option value="revisi">REVISI</option>
+      <option value="final">FINAL</option>
+    </select>
+  ) : (
+    <span className="uppercase text-[11px] font-bold">{h.status}</span>
+  )}
+</td>
+
                           <td className="px-4 py-3">{h.result_category || '—'}</td>
                           <td className="px-4 py-3 text-right">
                             <button
