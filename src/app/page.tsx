@@ -597,6 +597,57 @@ export default function KhasWorkspacePage() {
       setSaving(false);
     }
   };
+  const handleSubmitAssessment = async () => {
+    if (!canEditForm) return;
+    if (summary.finalStatus !== 'FINAL') {
+      showToast(
+        `Belum dapat di-submit: baru ${summary.assessedCount}/${summary.totalIndicators} indikator dinilai.`
+      );
+      return;
+    }
+    const missing = indicators.filter((i) => {
+      const s = scores[i.code];
+      return (s === 0 || s === 1) && (!notes[i.code] || notes[i.code].trim().length < 5);
+    });
+    if (missing.length > 0) {
+      showToast(
+        `Catatan wajib diisi (min. 5 karakter) untuk: ${missing.map((m) => m.code).join(', ')}`
+      );
+      return;
+    }
+
+    const aid = await ensureDraftAssessment();
+    if (!aid || !profile) return;
+    setSaving(true);
+    try {
+      const { error } = await supabase
+        .from('assessments')
+        .update({
+          status: 'checked',
+          assessed_count: summary.assessedCount,
+          final_score: summary.finalScorePercent,
+          result_category: summary.resultCategory,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', aid);
+
+      if (error) {
+        showToast(`Gagal submit penilaian: ${error.message}`);
+        return;
+      }
+
+      setAssessmentStatus('checked');
+      await logAudit(
+        `Men-submit penilaian ${meta.doc} (status CHECKED) — ${summary.finalScorePercent}%`,
+        'assessment',
+        aid
+      );
+      await loadHistoryAndAudit();
+      showToast('Penilaian berhasil di-submit dan menunggu pemeriksaan Verifikator!');
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const handleUpdateAssessmentStatus = async (id: string, nextStatus: AssessmentStatus) => {
     if (role !== 'verifikator' && role !== 'super_admin') {
@@ -1125,6 +1176,13 @@ export default function KhasWorkspacePage() {
                       className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1.5"
                     >
                       <Plus className="w-3.5 h-3.5" /> Baru
+                    </button>
+                    <button
+                      onClick={() => void handleSubmitAssessment()}
+                      disabled={!canEditForm || saving}
+                      className="px-4 py-2 rounded-xl bg-teal-600 text-white text-xs font-semibold hover:bg-teal-700 disabled:opacity-50 inline-flex items-center gap-1.5 shadow-sm"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" /> Submit Penilaian
                     </button>
                     <button
                       onClick={() => void handleFinalize()}
