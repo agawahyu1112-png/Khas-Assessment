@@ -25,6 +25,9 @@ import {
   Menu,
   X,
   Building2,
+  Sun,
+  Moon,
+  Minimize2,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { KHAS_DIMENSIONS_V1, KHAS_INDICATORS_V1 } from '@/data/khas-master-v1';
@@ -146,6 +149,26 @@ export default function KhasWorkspacePage() {
   const [booting, setBooting] = useState(true);
   const [saving, setSaving] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [darkMode, setDarkMode] = useState(false);
+const [compactMode, setCompactMode] = useState(false);
+
+useEffect(() => {
+  const savedTheme = localStorage.getItem('khas-theme');
+  const savedCompact = localStorage.getItem('khas-compact');
+  if (savedTheme === 'dark') setDarkMode(true);
+  if (savedCompact === 'true') setCompactMode(true);
+}, []);
+
+useEffect(() => {
+  document.documentElement.classList.toggle('dark', darkMode);
+  localStorage.setItem('khas-theme', darkMode ? 'dark' : 'light');
+}, [darkMode]);
+
+useEffect(() => {
+  document.documentElement.classList.toggle('compact', compactMode);
+  localStorage.setItem('khas-compact', compactMode ? 'true' : 'false');
+}, [compactMode]);
+
   const [notice, setNotice] = useState('');
 
   const [profile, setProfile] = useState<ProfileRow | null>(null);
@@ -998,7 +1021,30 @@ const visibleIndicators = useMemo(() => {
                 )}`}
               >
                 {assessmentStatus}
-              </span>
+              </span> 
+              <button
+  type="button"
+  onClick={() => setCompactMode((v) => !v)}
+  title={compactMode ? 'Kembali ke tampilan normal' : 'Aktifkan mode ringkas'}
+  className={`p-2 rounded-xl border text-xs font-semibold transition inline-flex items-center gap-1.5 ${
+    compactMode
+      ? 'bg-teal-600 text-white border-teal-600'
+      : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+  }`}
+>
+  <Minimize2 className="w-3.5 h-3.5" />
+  <span className="hidden md:inline">{compactMode ? 'Ringkas' : 'Normal'}</span>
+</button>
+
+<button
+  type="button"
+  onClick={() => setDarkMode((v) => !v)}
+  title={darkMode ? 'Ganti ke Light Mode' : 'Ganti ke Dark Mode'}
+  className="p-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition"
+>
+  {darkMode ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5" />}
+</button>
+
               <button
                 onClick={handleExportCsv}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
