@@ -392,7 +392,7 @@ export default function KhasWorkspacePage() {
     [dimensions, indicators, scores]
   );
 
-  cconst quickCounts = useMemo(() => {
+  const quickCounts = useMemo(() => {
   let unassessed = 0;
   let zero = 0;
   let needNote = 0;
