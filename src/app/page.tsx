@@ -1355,82 +1355,75 @@ const visibleIndicators = useMemo(() => {
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 no-print">
-                <div className="flex flex-wrap gap-1.5">
-                  <button
-                    onClick={() => setDimFilter('ALL')}
-                    className={`px-3 py-1.5 rounded-full text-xs font-semibold transition ${
-                      dimFilter === 'ALL'
-                        ? 'bg-teal-600 text-white shadow-sm'
-                        : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
-                    }`}
-                  >
-                    Semua ({indicators.length})
-                  </button>
-                  {dimensions.map((d) => (
-                    <button
-                      key={d.code}
-                      onClick={() => setDimFilter(d.code)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-semibold transition ${
-                        dimFilter === d.code
-                          ? 'bg-teal-600 text-white shadow-sm'
-                          : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
-                      }`}
-                    >
-                      {d.code} ({d.indicatorCount})
-                    </button>
-                  ))}
-                </div>
-                <div className="relative w-full sm:w-64">
-                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
-                  <input
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Cari kode atau indikator..."
-                    className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none"
-                  />
-                </div>
-              </div>
-<div className="flex flex-wrap items-center gap-2 no-print">
-  <span className="text-[11px] font-semibold text-slate-500 mr-1">Filter cepat:</span>
-  {(
-    [
-      {
-        key: 'ALL',
-        label: `Semua (${quickCounts.all})`,
-        active: 'bg-slate-800 text-white border-slate-800',
-        idle: 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50',
-      },
-      {
-        key: 'UNASSESSED',
-        label: `Belum Dinilai (${quickCounts.unassessed})`,
-        active: 'bg-slate-600 text-white border-slate-600',
-        idle: 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50',
-      },
-      {
-        key: 'ZERO',
-        label: `Skor 0 (${quickCounts.zero})`,
-        active: 'bg-rose-600 text-white border-rose-600',
-        idle: 'bg-white text-rose-600 border-rose-200 hover:bg-rose-50',
-      },
-      {
-        key: 'NEED_NOTE',
-        label: `Butuh Catatan (${quickCounts.needNote})`,
-        active: 'bg-amber-500 text-white border-amber-500',
-        idle: 'bg-white text-amber-700 border-amber-200 hover:bg-amber-50',
-      },
-    ] as const
-  ).map((item) => (
-    <button
-      key={item.key}
-      onClick={() => setQuickFilter(item.key)}
-      className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
-        quickFilter === item.key ? item.active : item.idle
-      }`}
+<div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 no-print">
+  {/* Kiri: Chip Filter Cepat */}
+  <div className="flex flex-wrap items-center gap-1.5">
+    {(
+      [
+        {
+          key: 'ALL',
+          label: `Semua (${quickCounts.all})`,
+          active: 'bg-slate-800 text-white border-slate-800',
+          idle: 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50',
+        },
+        {
+          key: 'UNASSESSED',
+          label: `Belum Dinilai (${quickCounts.unassessed})`,
+          active: 'bg-slate-600 text-white border-slate-600',
+          idle: 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50',
+        },
+        {
+          key: 'ZERO',
+          label: `Skor 0 (${quickCounts.zero})`,
+          active: 'bg-rose-600 text-white border-rose-600',
+          idle: 'bg-white text-rose-600 border-rose-200 hover:bg-rose-50',
+        },
+        {
+          key: 'NEED_NOTE',
+          label: `Butuh Catatan (${quickCounts.needNote})`,
+          active: 'bg-amber-500 text-white border-amber-500',
+          idle: 'bg-white text-amber-700 border-amber-200 hover:bg-amber-50',
+        },
+      ] as const
+    ).map((item) => (
+      <button
+        key={item.key}
+        onClick={() => setQuickFilter(item.key)}
+        className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
+          quickFilter === item.key ? item.active : item.idle
+        }`}
+      >
+        {item.label}
+      </button>
+    ))}
+  </div>
+
+  {/* Kanan: Dropdown Dimensi + Kolom Pencarian */}
+  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+    <select
+      value={dimFilter}
+      onChange={(e) => setDimFilter(e.target.value)}
+      className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 focus:ring-2 focus:ring-teal-500 focus:outline-none"
     >
-      {item.label}
-    </button>
-  ))}
+      <option value="ALL">Semua Dimensi ({indicators.length})</option>
+      {dimensions.map((d) => (
+        <option key={d.code} value={d.code}>
+          {d.code}. {d.name} ({d.indicatorCount})
+        </option>
+      ))}
+    </select>
+
+    <div className="relative w-full sm:w-56">
+      <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+      <input
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        placeholder="Cari kode atau indikator..."
+        className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none"
+      />
+    </div>
+  </div>
+</div>
 </div>
 
               <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm divide-y divide-slate-100">
