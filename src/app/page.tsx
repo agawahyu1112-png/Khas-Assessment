@@ -28,6 +28,7 @@ import {
   Sun,
   Moon,
   Minimize2,
+  Settings,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { KHAS_DIMENSIONS_V1, KHAS_INDICATORS_V1 } from '@/data/khas-master-v1';
@@ -151,6 +152,7 @@ export default function KhasWorkspacePage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
 const [compactMode, setCompactMode] = useState(false);
+const [settingsOpen, setSettingsOpen] = useState(false);
 
 useEffect(() => {
   const savedTheme = localStorage.getItem('khas-theme');
@@ -1022,43 +1024,92 @@ const visibleIndicators = useMemo(() => {
               >
                 {assessmentStatus}
               </span> 
-              <button
-  type="button"
-  onClick={() => setCompactMode((v) => !v)}
-  title={compactMode ? 'Kembali ke tampilan normal' : 'Aktifkan mode ringkas'}
-  className={`p-2 rounded-xl border text-xs font-semibold transition inline-flex items-center gap-1.5 ${
-    compactMode
-      ? 'bg-teal-600 text-white border-teal-600'
-      : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-  }`}
->
-  <Minimize2 className="w-3.5 h-3.5" />
-  <span className="hidden md:inline">{compactMode ? 'Ringkas' : 'Normal'}</span>
-</button>
+<div className="relative">
+  <button
+    type="button"
+    onClick={() => setSettingsOpen((v) => !v)}
+    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
+    title="Menu & Pengaturan Tampilan"
+  >
+    <Settings className="w-3.5 h-3.5" />
+    <span className="hidden sm:inline">Menu</span>
+  </button>
 
-<button
-  type="button"
-  onClick={() => setDarkMode((v) => !v)}
-  title={darkMode ? 'Ganti ke Light Mode' : 'Ganti ke Dark Mode'}
-  className="p-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition"
->
-  {darkMode ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5" />}
-</button>
+  {settingsOpen && (
+    <>
+      <div
+        className="fixed inset-0 z-40"
+        onClick={() => setSettingsOpen(false)}
+      />
+      <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-slate-200 bg-white shadow-xl p-1.5 z-50 space-y-0.5">
+        <p className="px-3 pt-1.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          Tampilan
+        </p>
+        <button
+          type="button"
+          onClick={() => setDarkMode((v) => !v)}
+          className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-100 transition"
+        >
+          <span className="flex items-center gap-2">
+            {darkMode ? (
+              <Sun className="w-3.5 h-3.5 text-amber-400" />
+            ) : (
+              <Moon className="w-3.5 h-3.5 text-slate-500" />
+            )}
+            Tema Gelap
+          </span>
+          <span className={`text-[10px] font-bold ${darkMode ? 'text-teal-600' : 'text-slate-400'}`}>
+            {darkMode ? 'ON' : 'OFF'}
+          </span>
+        </button>
 
-              <button
-                onClick={handleExportCsv}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">CSV</span>
-              </button>
-              <button
-                onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 text-xs font-semibold text-white hover:bg-slate-800 transition shadow-sm"
-              >
-                <Printer className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">PDF</span>
-              </button>
+        <button
+          type="button"
+          onClick={() => setCompactMode((v) => !v)}
+          className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-100 transition"
+        >
+          <span className="flex items-center gap-2">
+            <Minimize2 className="w-3.5 h-3.5 text-slate-500" />
+            Mode Ringkas
+          </span>
+          <span className={`text-[10px] font-bold ${compactMode ? 'text-teal-600' : 'text-slate-400'}`}>
+            {compactMode ? 'ON' : 'OFF'}
+          </span>
+        </button>
+
+        <div className="my-1 border-t border-slate-100" />
+        <p className="px-3 pt-1 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          Ekspor
+        </p>
+
+        <button
+          type="button"
+          onClick={() => {
+            setSettingsOpen(false);
+            handleExportCsv();
+          }}
+          className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-100 transition"
+        >
+          <Download className="w-3.5 h-3.5 text-slate-500" />
+          Unduh CSV
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setSettingsOpen(false);
+            window.print();
+          }}
+          className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-100 transition"
+        >
+          <Printer className="w-3.5 h-3.5 text-slate-500" />
+          Cetak / PDF
+        </button>
+      </div>
+    </>
+  )}
+</div>
+
             </div>
           </div>
         </header>
