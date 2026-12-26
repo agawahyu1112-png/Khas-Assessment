@@ -1424,7 +1424,6 @@ const visibleIndicators = useMemo(() => {
     </div>
   </div>
 </div>
-</div>
 
               <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm divide-y divide-slate-100">
                 {visibleIndicators.map((ind) => {
