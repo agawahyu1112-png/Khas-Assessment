@@ -178,6 +178,7 @@ export default function KhasWorkspacePage() {
   const [auditLogs, setAuditLogs] = useState<AuditRow[]>([]);
 
   const [dimFilter, setDimFilter] = useState('ALL');
+  const [quickFilter, setQuickFilter] = useState<'ALL' | 'UNASSESSED' | 'ZERO' | 'NEED_NOTE'>('ALL');
   const [search, setSearch] = useState('');
   const [capaFilterPrio, setCapaFilterPrio] = useState('ALL');
   const [histFilterStatus, setHistFilterStatus] = useState('ALL');
@@ -391,14 +392,38 @@ export default function KhasWorkspacePage() {
     [dimensions, indicators, scores]
   );
 
-  const visibleIndicators = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return indicators.filter((ind) => {
-      if (dimFilter !== 'ALL' && ind.dimensionCode !== dimFilter) return false;
-      if (!q) return true;
-      return ind.code.toLowerCase().includes(q) || ind.question.toLowerCase().includes(q);
-    });
-  }, [indicators, dimFilter, search]);
+  cconst quickCounts = useMemo(() => {
+  let unassessed = 0;
+  let zero = 0;
+  let needNote = 0;
+
+  for (const ind of indicators) {
+    const s = scores[ind.code] ?? null;
+    const noteVal = (notes[ind.code] || '').trim();
+    if (s === null) unassessed++;
+    if (s === 0) zero++;
+    if ((s === 0 || s === 1) && noteVal.length < 5) needNote++;
+  }
+
+  return { all: indicators.length, unassessed, zero, needNote };
+}, [indicators, scores, notes]);
+
+const visibleIndicators = useMemo(() => {
+  const q = search.trim().toLowerCase();
+  return indicators.filter((ind) => {
+    if (dimFilter !== 'ALL' && ind.dimensionCode !== dimFilter) return false;
+
+    const s = scores[ind.code] ?? null;
+    const noteVal = (notes[ind.code] || '').trim();
+
+    if (quickFilter === 'UNASSESSED' && s !== null) return false;
+    if (quickFilter === 'ZERO' && s !== 0) return false;
+    if (quickFilter === 'NEED_NOTE' && !((s === 0 || s === 1) && noteVal.length < 5)) return false;
+
+    if (!q) return true;
+    return ind.code.toLowerCase().includes(q) || ind.question.toLowerCase().includes(q);
+  });
+}, [indicators, dimFilter, quickFilter, scores, notes, search]);
 
   const ensureDraftAssessment = async (): Promise<string | null> => {
     if (assessmentId) return assessmentId;
@@ -1269,6 +1294,47 @@ export default function KhasWorkspacePage() {
                   />
                 </div>
               </div>
+<div className="flex flex-wrap items-center gap-2 no-print">
+  <span className="text-[11px] font-semibold text-slate-500 mr-1">Filter cepat:</span>
+  {(
+    [
+      {
+        key: 'ALL',
+        label: `Semua (${quickCounts.all})`,
+        active: 'bg-slate-800 text-white border-slate-800',
+        idle: 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50',
+      },
+      {
+        key: 'UNASSESSED',
+        label: `Belum Dinilai (${quickCounts.unassessed})`,
+        active: 'bg-slate-600 text-white border-slate-600',
+        idle: 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50',
+      },
+      {
+        key: 'ZERO',
+        label: `Skor 0 (${quickCounts.zero})`,
+        active: 'bg-rose-600 text-white border-rose-600',
+        idle: 'bg-white text-rose-600 border-rose-200 hover:bg-rose-50',
+      },
+      {
+        key: 'NEED_NOTE',
+        label: `Butuh Catatan (${quickCounts.needNote})`,
+        active: 'bg-amber-500 text-white border-amber-500',
+        idle: 'bg-white text-amber-700 border-amber-200 hover:bg-amber-50',
+      },
+    ] as const
+  ).map((item) => (
+    <button
+      key={item.key}
+      onClick={() => setQuickFilter(item.key)}
+      className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
+        quickFilter === item.key ? item.active : item.idle
+      }`}
+    >
+      {item.label}
+    </button>
+  ))}
+</div>
 
               <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm divide-y divide-slate-100">
                 {visibleIndicators.map((ind) => {
