@@ -46,6 +46,7 @@ import {
 } from '@/lib/khas-scoring';
 import { DimensionCharts } from '@/components/khas/DimensionCharts';
 import { GuideModule } from '@/components/khas/GuideModule';
+import { AdminPanel } from '@/components/khas/AdminPanel';
 
 type TabKey = 'form' | 'rekap' | 'capa' | 'panduan' | 'riwayat' | 'master';
 type AssessmentStatus = 'draft' | 'checked' | 'revisi' | 'final';
@@ -1815,6 +1816,10 @@ const visibleIndicators = useMemo(() => {
           {/* MASTER STANDAR */}
           {tab === 'master' && (
             <div className="space-y-6">
+              {profile?.role === 'super_admin' && (
+  <AdminPanel currentUserId={profile.id} />
+)}
+
               <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
